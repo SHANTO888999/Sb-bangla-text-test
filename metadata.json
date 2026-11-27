@@ -1,0 +1,6 @@
+{
+  "name": "BanglaSkill",
+  "description": "A complete Bengali language testing, typing speed, spelling, grammar, vocabulary, literature, and intelligent writing analysis platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
