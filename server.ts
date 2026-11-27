@@ -9,7 +9,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const MAX_TEXT_LENGTH = 12000;
 
 function getGeminiClient(): GoogleGenAI | null {

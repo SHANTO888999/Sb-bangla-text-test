@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react';
+import { Download, LogIn, LogOut, Monitor, Moon, Sun, Trash2, User as UserIcon } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import type {
   DifficultyFilter,
   ProgressHistory,
@@ -12,6 +13,10 @@ import { DIFFICULTY_LABELS } from '../utils/testHelpers';
 interface SettingsViewProps {
   settings: UserSettings;
   history: ProgressHistory;
+  authUser: User | null;
+  authBusy: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
   onUpdateSettings: (next: UserSettings) => void;
   onClearHistory: () => void;
 }
@@ -19,6 +24,10 @@ interface SettingsViewProps {
 export function SettingsView({
   settings,
   history,
+  authUser,
+  authBusy,
+  onSignIn,
+  onSignOut,
   onUpdateSettings,
   onClearHistory,
 }: SettingsViewProps) {
@@ -47,6 +56,58 @@ export function SettingsView({
 
   return (
     <div className="space-y-6 max-w-3xl">
+      {/* Firebase Account & Sync */}
+      <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            {authUser?.photoURL ? (
+              <img
+                src={authUser.photoURL}
+                alt={authUser.displayName || 'User'}
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                <UserIcon className="w-5 h-5 text-slate-500" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 font-bengali truncate">
+                {authUser ? authUser.displayName || 'Google অ্যাকাউন্ট' : 'ক্লাউড সিঙ্ক ও অ্যাকাউন্ট'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-bengali truncate">
+                {authUser
+                  ? authUser.email
+                  : 'যেকোনো ডিভাইসে অগ্রগতি সংরক্ষণে Google দিয়ে সাইন ইন করুন'}
+              </p>
+            </div>
+          </div>
+
+          {!authUser ? (
+            <button
+              type="button"
+              onClick={onSignIn}
+              disabled={authBusy}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-emerald-700 dark:hover:bg-emerald-400 text-xs font-medium transition-colors whitespace-nowrap font-bengali self-start sm:self-auto disabled:opacity-60"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Google দিয়ে সাইন ইন করুন</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSignOut}
+              disabled={authBusy}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap font-bengali self-start sm:self-auto disabled:opacity-60"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>সাইন আউট</span>
+            </button>
+          )}
+        </div>
+      </section>
+
       <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
         <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-bengali">

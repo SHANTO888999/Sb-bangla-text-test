@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated BanglaSkill user profile and streak summary.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google account email."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile photo URL."
+        },
+        "analysisCount": {
+          "type": "integer",
+          "description": "Number of smart writing analyses performed."
+        },
+        "lastPracticeDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+          "description": "Last active practice date in YYYY-MM-DD."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive daily practice streak."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "analysisCount",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences for theme, default difficulty, typing duration, and test behavior.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "defaultDifficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard", "expert", "mixed"]
+        },
+        "defaultTypingDuration": {
+          "type": "integer",
+          "enum": [1, 2, 5, 10]
+        },
+        "readingTextSize": {
+          "type": "string",
+          "enum": ["base", "lg", "xl"]
+        },
+        "autoAdvanceMcq": {
+          "type": "boolean"
+        },
+        "showLiveWpm": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "theme",
+        "defaultDifficulty",
+        "defaultTypingDuration",
+        "readingTextSize",
+        "autoAdvanceMcq",
+        "showLiveWpm",
+        "updatedAt"
+      ]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed BanglaSkill quiz record across spelling, grammar, vocabulary, or literature.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["spelling", "grammar", "vocabulary", "literature"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard", "expert", "mixed"]
+        },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "scorePercentage": { "type": "number" },
+        "accuracyPercentage": { "type": "number" },
+        "timeTakenSeconds": { "type": "integer" },
+        "timed": { "type": "boolean" },
+        "skillLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "answers": {
+          "type": "array",
+          "description": "Bounded list of answer records (max 50)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list of test questions for review (max 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "timestamp",
+        "category",
+        "difficulty",
+        "totalQuestions",
+        "correctCount",
+        "incorrectCount",
+        "skippedCount",
+        "scorePercentage",
+        "accuracyPercentage",
+        "timeTakenSeconds",
+        "timed",
+        "skillLevel",
+        "answers",
+        "questions",
+        "createdAt"
+      ]
+    },
+    "TypingResult": {
+      "title": "TypingResult",
+      "description": "Completed Bengali typing speed and accuracy test record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "passageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "passageTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard", "expert", "custom"]
+        },
+        "durationMinutes": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "wpm": { "type": "integer" },
+        "cpm": { "type": "integer" },
+        "accuracyPercentage": { "type": "number" },
+        "correctChars": { "type": "integer" },
+        "incorrectChars": { "type": "integer" },
+        "totalTypedChars": { "type": "integer" },
+        "backspaceCount": { "type": "integer" },
+        "skillLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "timestamp",
+        "passageId",
+        "passageTitle",
+        "difficulty",
+        "durationMinutes",
+        "timeTakenSeconds",
+        "wpm",
+        "cpm",
+        "accuracyPercentage",
+        "correctChars",
+        "incorrectChars",
+        "totalTypedChars",
+        "backspaceCount",
+        "skillLevel",
+        "createdAt"
+      ]
+    },
+    "WritingTestResult": {
+      "title": "WritingTestResult",
+      "description": "Completed Bengali structured writing evaluation record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "promptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "promptTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "taskType": {
+          "type": "string",
+          "enum": [
+            "paragraph",
+            "essay",
+            "story",
+            "creative",
+            "sentence-formation",
+            "text-correction"
+          ]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard", "expert"]
+        },
+        "timeTakenSeconds": { "type": "integer" },
+        "wordCount": { "type": "integer" },
+        "analysis": {
+          "type": "object",
+          "description": "Structured Bengali writing analysis object."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "timestamp",
+        "promptId",
+        "promptTitle",
+        "taskType",
+        "difficulty",
+        "timeTakenSeconds",
+        "wordCount",
+        "analysis",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and practice streak document owned strictly by {userId}."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User preferences document (settingId='preferences') scoped under parent user."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Quiz attempt records owned strictly by {userId}."
+    },
+    "/users/{userId}/typingResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TypingResult" },
+      "description": "Typing test attempt records owned strictly by {userId}."
+    },
+    "/users/{userId}/writingResults/{resultId}": {
+      "schema": { "$ref": "#/entities/WritingTestResult" },
+      "description": "Structured writing test records owned strictly by {userId}."
+    }
+  }
+}
