@@ -45,6 +45,9 @@ import { WritingTestView } from './components/WritingTestView';
 import { WritingAnalysisView } from './components/WritingAnalysisView';
 import { ProgressDashboardView } from './components/ProgressDashboardView';
 import { SettingsView } from './components/SettingsView';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { LegalModal, type LegalModalTopic } from './components/LegalModal';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('home');
@@ -56,6 +59,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [legalTopic, setLegalTopic] = useState<LegalModalTopic | null>(null);
   const profileReadyUidRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -268,7 +272,9 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PWAInstallButton variant="header" />
+
             {authReady && !authUser && (
               <button
                 type="button"
@@ -417,7 +423,38 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         </main>
+        <footer className="border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4">
+          <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-bengali">
+            <span>© {new Date().getFullYear()} SB · BanglaSkill</span>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setLegalTopic('about')}
+                className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+              >
+                আমাদের সম্পর্কে
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTopic('privacy')}
+                className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+              >
+                গোপনীয়তা নীতি
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTopic('terms')}
+                className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+              >
+                শর্তাবলি
+              </button>
+            </div>
+          </div>
+        </footer>
       </div>
+
+      <OfflineIndicator />
+      {legalTopic && <LegalModal topic={legalTopic} onClose={() => setLegalTopic(null)} />}
     </div>
   );
 }

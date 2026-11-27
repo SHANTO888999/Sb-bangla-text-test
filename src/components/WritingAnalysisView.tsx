@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, Loader2, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertCircle, Loader2, RotateCcw, Sparkles, WifiOff } from 'lucide-react';
 import type { NavSection, UserSettings, WritingAnalysisResult } from '../types';
 import { WritingAnalysisResultView } from './WritingAnalysisResultView';
 import { getReadingSizeClass } from '../utils/testHelpers';
+import { analyzeBengaliOffline } from '../utils/offlineBengaliAnalyzer';
 
 interface WritingAnalysisViewProps {
   settings: UserSettings;
@@ -33,6 +34,7 @@ export function WritingAnalysisView({
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offlineNote, setOfflineNote] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<WritingAnalysisResult | null>(null);
 
   const wordCount = useMemo(() => {
@@ -43,6 +45,14 @@ export function WritingAnalysisView({
 
   const readingClass = getReadingSizeClass(settings.readingTextSize);
 
+  const runOfflineFallback = (trimmed: string, reason: string) => {
+    const localResult = analyzeBengaliOffline(trimmed);
+    setAnalysis(localResult);
+    setOfflineNote(reason);
+    setError(null);
+    onRecordAnalysis();
+  };
+
   const handleAnalyze = async () => {
     const trimmed = text.trim();
     if (trimmed.length < 5) {
@@ -52,6 +62,16 @@ export function WritingAnalysisView({
 
     setLoading(true);
     setError(null);
+    setOfflineNote(null);
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      runOfflineFallback(
+        trimmed,
+        'অফলাইন নিয়মভিত্তিক বিশ্লেষণ দেখানো হচ্ছে। অনলাইনে যুক্ত থাকলে আরও গভীর AI বিশ্লেষণ পাবেন।'
+      );
+      setLoading(false);
+      return;
+    }
 
     try {
       const response = await fetch('/api/analyze-writing', {
@@ -60,9 +80,28 @@ export function WritingAnalysisView({
         body: JSON.stringify({ text: trimmed }),
       });
 
-      const data = (await response.json()) as WritingAnalysisResult & { error?: string };
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        runOfflineFallback(
+          trimmed,
+          'তাৎক্ষণিক নিয়মভিত্তিক বাংলা বানান ও ব্যাকরণ বিশ্লেষণ দেখানো হচ্ছে।'
+        );
+        return;
+      }
+
+      const data = (await response.json()) as WritingAnalysisResult & {
+        error?: string;
+        code?: string;
+      };
 
       if (!response.ok) {
+        if (data.code === 'AI_NOT_CONFIGURED' || data.code === 'AI_UNAVAILABLE' || response.status >= 500 || response.status === 404) {
+          runOfflineFallback(
+            trimmed,
+            'নিয়মভিত্তিক বাংলা বানান, সাধু-চলিত ও বিরামচিহ্ন বিশ্লেষণ দেখানো হচ্ছে।'
+          );
+          return;
+        }
         setError(
           data.error ??
             'AI লেখা বিশ্লেষণ এই মুহূর্তে পাওয়া যাচ্ছে না। আপনি অন্য পরীক্ষা বিভাগগুলোতে অনুশীলন চালিয়ে যেতে পারেন।'
@@ -73,8 +112,9 @@ export function WritingAnalysisView({
       setAnalysis(data);
       onRecordAnalysis();
     } catch {
-      setError(
-        'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন অথবা অন্য পরীক্ষা বিভাগ ব্যবহার করুন।'
+      runOfflineFallback(
+        trimmed,
+        'সার্ভারের সাথে সংযোগ না থাকায় অফলাইন নিয়মভিত্তিক বিশ্লেষণ দেখানো হচ্ছে।'
       );
     } finally {
       setLoading(false);
@@ -163,6 +203,7 @@ export function WritingAnalysisView({
                 setText('');
                 setAnalysis(null);
                 setError(null);
+                setOfflineNote(null);
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap font-bengali"
             >
@@ -191,6 +232,13 @@ export function WritingAnalysisView({
           </button>
         </div>
       </section>
+
+      {offlineNote && analysis && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200 font-bengali">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>{offlineNote}</span>
+        </div>
+      )}
 
       {analysis && <WritingAnalysisResultView analysis={analysis} />}
     </div>

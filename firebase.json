@@ -1,5 +1,6 @@
 {
   "firestore": {
+    "database": "ai-studio-banglaskill-0354d96d-7ce5-456e-954d-320810662e1e",
     "rules": "firestore.rules"
   },
   "hosting": {

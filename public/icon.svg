@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="44" y="44" width="424" height="424" rx="84" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6" />
+  <!-- Geometric Matra / Headline Bar + Nib Symbol -->
+  <path d="M136 156H376" stroke="#ffffff" stroke-width="28" stroke-linecap="round" />
+  <path d="M256 156V356" stroke="#ffffff" stroke-width="26" stroke-linecap="round" />
+  <path d="M178 214C178 258 210 292 256 292C302 292 334 258 334 214" stroke="#ffffff" stroke-width="26" stroke-linecap="round" />
+  <circle cx="332" cy="340" r="20" fill="#a7f3d0" />
+</svg>

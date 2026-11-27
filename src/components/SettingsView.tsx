@@ -9,6 +9,7 @@ import type {
   UserSettings,
 } from '../types';
 import { DIFFICULTY_LABELS } from '../utils/testHelpers';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -107,6 +108,8 @@ export function SettingsView({
           )}
         </div>
       </section>
+
+      <PWAInstallButton variant="settings" />
 
       <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
         <div className="border-b border-slate-200 dark:border-slate-800 pb-4">

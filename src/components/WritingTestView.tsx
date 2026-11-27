@@ -6,6 +6,7 @@ import {
   Loader2,
   RotateCcw,
   Send,
+  WifiOff,
 } from 'lucide-react';
 import type {
   Difficulty,
@@ -19,6 +20,7 @@ import type {
 import { WRITING_PROMPTS } from '../data/writingPrompts';
 import { DIFFICULTY_LABELS, formatDuration, getReadingSizeClass } from '../utils/testHelpers';
 import { WritingAnalysisResultView } from './WritingAnalysisResultView';
+import { analyzeBengaliOffline } from '../utils/offlineBengaliAnalyzer';
 
 interface WritingTestViewProps {
   settings: UserSettings;
@@ -50,6 +52,7 @@ export function WritingTestView({
   const [timerActive, setTimerActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offlineNote, setOfflineNote] = useState<string | null>(null);
   const [evaluationResult, setEvaluationResult] = useState<WritingTestResult | null>(null);
 
   const filteredPrompts = useMemo(() => {
@@ -66,6 +69,7 @@ export function WritingTestView({
       setResponseText('');
       setEvaluationResult(null);
       setError(null);
+      setOfflineNote(null);
       setElapsedSeconds(0);
       setTimerActive(false);
     }
@@ -90,8 +94,28 @@ export function WritingTestView({
     setResponseText('');
     setEvaluationResult(null);
     setError(null);
+    setOfflineNote(null);
     setElapsedSeconds(0);
     setTimerActive(false);
+  };
+
+  const applyOfflineEvaluation = (trimmed: string, reason: string) => {
+    const localAnalysis = analyzeBengaliOffline(trimmed);
+    const resultObj: WritingTestResult = {
+      id: `wt-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      promptId: selectedPrompt.id,
+      promptTitle: selectedPrompt.title,
+      taskType: selectedPrompt.taskType,
+      difficulty: selectedPrompt.difficulty,
+      timeTakenSeconds: elapsedSeconds,
+      wordCount,
+      analysis: localAnalysis,
+    };
+    setEvaluationResult(resultObj);
+    setOfflineNote(reason);
+    setError(null);
+    onSaveResult(resultObj);
   };
 
   const handleSubmitWriting = async () => {
@@ -103,7 +127,17 @@ export function WritingTestView({
 
     setLoading(true);
     setError(null);
+    setOfflineNote(null);
     setTimerActive(false);
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      applyOfflineEvaluation(
+        trimmed,
+        'অফলাইন নিয়মভিত্তিক মূল্যায়ন দেখানো হচ্ছে। অনলাইনে থাকলে আরও গভীর AI মূল্যায়ন পাবেন।'
+      );
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch('/api/evaluate-writing-test', {
@@ -121,8 +155,24 @@ export function WritingTestView({
         }),
       });
 
-      const data = (await res.json()) as WritingAnalysisResult & { error?: string };
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        applyOfflineEvaluation(
+          trimmed,
+          'নিয়মভিত্তিক বাংলা বানান, সাধু-চলিত ও বিরামচিহ্ন মূল্যায়ন দেখানো হচ্ছে।'
+        );
+        return;
+      }
+
+      const data = (await res.json()) as WritingAnalysisResult & { error?: string; code?: string };
       if (!res.ok) {
+        if (data.code === 'AI_NOT_CONFIGURED' || data.code === 'AI_UNAVAILABLE' || res.status >= 500 || res.status === 404) {
+          applyOfflineEvaluation(
+            trimmed,
+            'নিয়মভিত্তিক বাংলা বানান ও ব্যাকরণ মূল্যায়ন দেখানো হচ্ছে।'
+          );
+          return;
+        }
         setError(
           data.error ??
             'AI রচনা মূল্যায়ন এই মুহূর্তে অনুপলব্ধ। অনুগ্রহ করে অন্য পরীক্ষা বিভাগগুলোতে অনুশীলন করুন।'
@@ -145,8 +195,9 @@ export function WritingTestView({
       setEvaluationResult(resultObj);
       onSaveResult(resultObj);
     } catch {
-      setError(
-        'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন অথবা অন্য পরীক্ষা বিভাগ ব্যবহার করুন।'
+      applyOfflineEvaluation(
+        trimmed,
+        'সার্ভারের সাথে সংযোগ না থাকায় অফলাইন নিয়মভিত্তিক মূল্যায়ন দেখানো হচ্ছে।'
       );
     } finally {
       setLoading(false);
@@ -346,6 +397,7 @@ export function WritingTestView({
                 setResponseText('');
                 setEvaluationResult(null);
                 setError(null);
+                setOfflineNote(null);
                 setElapsedSeconds(0);
                 setTimerActive(false);
               }}
@@ -376,6 +428,13 @@ export function WritingTestView({
           </div>
         </section>
       </div>
+
+      {offlineNote && evaluationResult && (
+        <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200 font-bengali">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>{offlineNote}</span>
+        </div>
+      )}
 
       {evaluationResult && (
         <WritingAnalysisResultView
